@@ -18,12 +18,14 @@ export const printedReceipt: z.ZodType<PrintedReceipt> = z.strictObject({
       "Every item from top to bottom. A paid extra under an item, or a discount under an item, is a line of its own.",
     ),
   subtotal: printed("The sum of the items before service charge and tax."),
-  discount: printed("A discount below the items. Not one that is already among the lines."),
+  discount: printed(
+    "A discount between the items and the total. Not one that is already among the lines. A voucher or promo below the total isn't a discount, but a payment.",
+  ),
   service: printed("The service charge."),
   tax: printed("The tax, such as PB1, PPN, Pajak or VAT."),
   rounding: printed("The rounding, with its sign if it has one."),
   total: printed("The amount to pay."),
-  paid: printed("What the customer gave: cash, card, or an app such as GoPay or OVO."),
+  paid: printed("What the customer gave: cash, card, a voucher, or an app such as GoPay or OVO."),
   change: printed("The money that the customer got back."),
   itemCount: printed("The number of items that the receipt states, not your own count."),
 });

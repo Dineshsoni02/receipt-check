@@ -1,8 +1,9 @@
 /**
  * Lets the model read the receipts and scores it. Every answer is saved, and a saved question isn't
- * asked again. Without --requests nothing is sent, and only saved answers are used.
+ * asked again. Without --requests nothing is sent, and only saved answers are used. With --only, the
+ * score of a few receipts is printed, but not saved as a report.
  *
- * Usage: npm run eval:model -- <validation|test> [--requests 120] [--every 5]
+ * Usage: npm run eval:model -- <validation|test> [--requests 120] [--only 003,017]
  */
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -30,12 +31,12 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
     requests: { type: "string", default: "0" },
-    every: { type: "string", default: "1" },
+    only: { type: "string" },
   },
 });
 const split = splitFrom(positionals[0]);
-const every = Number(values.every);
-const receipts = (await loadReceipts(split)).filter((_, i) => i % every === 0);
+const only = values.only?.split(",").map((number) => `${split}-${number}`);
+const receipts = (await loadReceipts(split)).filter(({ id }) => !only || only.includes(id));
 
 const { model, requestsPerMinute } = readSettings();
 const name = modelName();
@@ -116,13 +117,12 @@ const perReceipt = (amount: (answer: SavedAnswer) => number) =>
   used.reduce((sum, answer) => sum + amount(answer), 0) / receipts.length;
 const tokensIn = Math.round(perReceipt(({ tokens }) => tokens?.input ?? 0));
 const tokensOut = Math.round(perReceipt(({ tokens }) => tokens?.output ?? 0));
-const part = every === 1 ? split : `${split}-every-${every}`;
 const days = used.map(({ askedAt }) => askedAt.slice(0, 10)).sort();
 
-await saveReport(`model-${part}`, [
-  `# ${name}, ${split} part${every === 1 ? "" : `, every ${every}th receipt`}`,
+const report = [
+  `# ${name}, ${split} part`,
   "",
-  `Made by \`npm run eval:model -- ${split}${every === 1 ? "" : ` --every ${every}`}\` from the answers in \`eval/saved/answers.jsonl\` (${[...new Set([days[0], days.at(-1)])].join(" to ")}, instructions ${instructionsId()}). All runs so far sent ${(await requestCounts())[name] ?? 0} requests to this model, tuning and further tries included.`,
+  `Made by \`npm run eval:model -- ${split}\` from the answers in \`eval/saved/answers.jsonl\` (${[...new Set([days[0], days.at(-1)])].join(" to ")}, instructions ${instructionsId()}). All runs so far sent ${(await requestCounts())[name] ?? 0} requests to this model, tuning and further tries included.`,
   "",
   "## First look only",
   "",
@@ -137,4 +137,6 @@ await saveReport(`model-${part}`, [
   `On average, a receipt took ${tokensIn} input tokens, ${tokensOut} output tokens and ${perReceipt(({ seconds }) => seconds).toFixed(1)} seconds, with its second look and without further tries.`,
   "",
   ...details(final),
-]);
+];
+if (only) console.log(report.join("\n"));
+else await saveReport(`model-${split}`, report);
