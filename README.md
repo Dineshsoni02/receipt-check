@@ -92,7 +92,7 @@ With `--requests 130`, the last one asks the model again where no answer is save
 - Receipts whose prices already include the tax always go to a person, because no sum uses the tax.
 - The date and the shop aren't read. CORD has them blurred, so I couldn't measure them.
 - One currency for all receipts, and no invoices or other documents.
-- No user accounts and no link to accounting software. The app only listens on your own computer.
+- No user accounts and no link to accounting software. The app only listens on your own computer, and [refuses requests under other names](src/proxy.ts), so that no website can read the receipts.
 
 ## Similar tools
 

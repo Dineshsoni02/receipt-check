@@ -208,3 +208,13 @@ test("refuses files that aren't photos, and photos that are already there", asyn
   await expect(page.getByText("validation-000.jpg was already added.")).toBeVisible();
   await expect(listed(page, "Ready")).toHaveCount(1);
 });
+
+test("doesn't answer under the name of a website", async ({ request }) => {
+  for (const path of ["/", "/export/receipts.csv", "/photos/1"]) {
+    const status = async (host: string) =>
+      (await request.get(path, { headers: { host } })).status();
+    expect(await status("website.example:3700")).toBe(400);
+    expect(await status("localhost.website.example")).toBe(400);
+    expect(await status("localhost:3700")).toBe(path === "/photos/1" ? 404 : 200);
+  }
+});
