@@ -26,6 +26,6 @@ Names are compared separately, because no sum can check them. The number of item
 - If no total is labelled, the total is the payment minus the change.
 - CORD has no label for rounding. An unnamed amount of at most 1% of the total counts as rounding.
 
-Some labels are wrong. A label is only corrected if its own numbers contradict each other and the photo shows what is really printed. The corrections, with the reason for each, are in `label-fixes.json`. Those for the test part were made before any reader had seen it.
+Some labels are wrong. A label is only corrected if its own numbers contradict each other and the photo shows what is really printed. The corrections, with the reason for each, are in `label-fixes.json`. Those for the test part were made before any reader was scored on it. Two gaps in `truth.ts` showed up at the same time and were closed then: a rounding behind zeros, and an amount that is only labelled as the one after the discount.
 
 Some receipts don't add up on paper either. They keep their labels, and a person has to look at them even after a perfect reading.

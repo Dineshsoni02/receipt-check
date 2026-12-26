@@ -12,6 +12,8 @@ interface CordItem {
   unitprice?: Text;
   discountprice?: Text;
   price?: Text;
+  /** After the discounts. */
+  itemsubtotal?: Text;
   sub?: CordItem | CordItem[];
 }
 
@@ -73,7 +75,7 @@ function lineOf(item: CordItem): PrintedLine {
     name: list(item.nm).join(" "),
     quantity: first(item.cnt),
     unitPrice: amountIn(item.unitprice),
-    amount: amountIn(item.price),
+    amount: amountIn(item.price ?? item.itemsubtotal),
   };
 }
 
@@ -88,7 +90,10 @@ function amountIn(text: Text): string {
 /** CORD has no class for rounding. It is among the "others", which also hold unrelated amounts. */
 function roundingIn(others: Text[], total: Text): string {
   const largest = (parseAmount(amountIn(total), CORD_CURRENCY) ?? 0) / 100;
-  const small = (text: string) => Math.abs(parseAmount(text, CORD_CURRENCY) ?? Infinity) <= largest;
+  const small = (text: string) => {
+    const amount = Math.abs(parseAmount(text, CORD_CURRENCY) ?? 0);
+    return amount > 0 && amount <= largest;
+  };
   return others.flatMap(list).map(amountIn).find(small) ?? "";
 }
 

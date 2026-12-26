@@ -59,6 +59,21 @@ describe("truthOf", () => {
     expect(truthOf(label).rounding).toBe("-3");
   });
 
+  it("looks past zeros for the rounding", () => {
+    const label: CordLabel = {
+      sub_total: { etc: ["0", "0", "2"] },
+      total: { total_price: "75,000" },
+    };
+    expect(truthOf(label).rounding).toBe("2");
+  });
+
+  it("takes the amount after a discount where no other is labelled", () => {
+    const label: CordLabel = {
+      menu: { nm: "BAG", unitprice: "@880", discountprice: "100%", itemsubtotal: "0" },
+    };
+    expect(truthOf(label).lines).toEqual(receipt([["", "BAG", "880", "0"]]).lines);
+  });
+
   it("keeps two payments apart", () => {
     const label: CordLabel = { total: { cashprice: ["100,000", "100,000"], emoneyprice: "5,000" } };
     expect(truthOf(label).paid).toBe("100,000 + 100,000 + 5,000");

@@ -3,21 +3,75 @@
     "why": "The unit price is labelled as an extra item.",
     "fix": {
       "lines": [
-        { "name": "LEMONADE22OZ", "quantity": "1", "unitPrice": "26,000", "amount": "26,000" }
+        {
+          "name": "LEMONADE22OZ",
+          "quantity": "1",
+          "unitPrice": "26,000",
+          "amount": "26,000"
+        }
       ]
     }
   },
   "validation-094": {
     "why": "The 10% tax is printed as \"OTHERS\" and has no label of its own.",
-    "fix": { "tax": "7.280" }
+    "fix": {
+      "tax": "7.280"
+    }
   },
   "validation-096": {
     "why": "The amount of the item is labelled as its unit price.",
     "fix": {
       "lines": [
-        { "name": "Choco Cheese", "quantity": "1", "unitPrice": "", "amount": "13,636" },
-        { "name": "Exclusive Member Car", "quantity": "", "unitPrice": "", "amount": "-2,045" }
+        {
+          "name": "Choco Cheese",
+          "quantity": "1",
+          "unitPrice": "",
+          "amount": "13,636"
+        },
+        {
+          "name": "Exclusive Member Car",
+          "quantity": "",
+          "unitPrice": "",
+          "amount": "-2,045"
+        }
       ]
+    }
+  },
+  "test-026": {
+    "why": "The amount with a worn first digit, 8.000, isn't labelled.",
+    "fix": {
+      "lines": [
+        {
+          "name": "Nasi Cap Cay Porsi B esar",
+          "quantity": "1",
+          "unitPrice": "65.000",
+          "amount": "65.000"
+        },
+        {
+          "name": "Teh Tawar",
+          "quantity": "2",
+          "unitPrice": "4.000",
+          "amount": "8.000"
+        },
+        {
+          "name": "Fu Yung Hai",
+          "quantity": "1",
+          "unitPrice": "65.000",
+          "amount": "65.000"
+        }
+      ]
+    }
+  },
+  "test-058": {
+    "why": "The same payment is printed twice, and the label has both.",
+    "fix": {
+      "paid": "100,000"
+    }
+  },
+  "test-076": {
+    "why": "\"5Q\" is labelled as \"50 -\". The till counts five pieces.",
+    "fix": {
+      "itemCount": "5"
     }
   }
 }
