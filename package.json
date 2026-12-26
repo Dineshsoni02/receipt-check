@@ -15,7 +15,11 @@
     "format": "prettier --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "eval:download": "tsx eval/download.ts",
+    "eval:simulate": "tsx eval/simulate.ts",
+    "eval:rules": "tsx eval/score-rules.ts",
+    "eval:model": "tsx eval/score-model.ts"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.0",

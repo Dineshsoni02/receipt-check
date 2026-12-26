@@ -1,0 +1,15 @@
+{
+  "name": "receipt-check-ocr",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node recognise.mjs"
+  },
+  "dependencies": {
+    "@gutenye/ocr-node": "1.4.9"
+  },
+  "overrides": {
+    "sharp": "^0.35.6"
+  }
+}
