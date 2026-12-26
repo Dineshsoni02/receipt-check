@@ -40,10 +40,12 @@ export class ModelError extends Error {
     super(message);
     this.name = "ModelError";
   }
-}
 
-/** Trying again makes sense after these. */
-const PASSING: Failure[] = ["busy", "answer"];
+  /** Whether the next request can work. The other failures come back until somebody does something. */
+  get isPassing(): boolean {
+    return this.failure === "busy" || this.failure === "answer";
+  }
+}
 
 const WAITS_MS = [5_000, 20_000, 60_000];
 
@@ -73,8 +75,7 @@ export async function askModel<T>(
       return parsed(await request(model, body, options.timeoutMs ?? TIMEOUT_MS), parse);
     } catch (error) {
       const wait = waitsMs[attempt];
-      if (!(error instanceof ModelError) || !PASSING.includes(error.failure)) throw error;
-      if (wait === undefined) throw error;
+      if (!(error instanceof ModelError) || !error.isPassing || wait === undefined) throw error;
       await sleep(error instanceof BusyError ? (error.retryAfterMs ?? wait) : wait);
     }
   }
@@ -112,7 +113,19 @@ async function request(model: Model, body: string, timeoutMs: number): Promise<s
   if (status === 401 || status === 403 || /api.?key/i.test(text)) {
     throw new ModelError("key", `The model's service doesn't accept the key (${status}).`);
   }
-  throw new ModelError("request", `The model's service rejects the request (${status}).`);
+  const reason = reasonIn(text).replaceAll(model.apiKey, "(key)");
+  throw new ModelError("request", `The model's service rejects the request (${status}). ${reason}`);
+}
+
+/** The service's own words, if it uses the usual form. Google puts them into a list. */
+function reasonIn(text: string): string {
+  try {
+    const [body] = [JSON.parse(text)].flat() as { error?: { message?: unknown } }[];
+    const message = body?.error?.message;
+    return typeof message === "string" ? message.slice(0, 300) : "";
+  } catch {
+    return "";
+  }
 }
 
 async function send(model: Model, body: string, timeoutMs: number) {

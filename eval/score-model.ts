@@ -18,6 +18,7 @@ import {
   keyOf,
   requestCounts,
   saveAnswer,
+  type SavedAnswer,
   savedAnswers,
 } from "./answers";
 import { loadReceipts, photoFile, splitFrom } from "./cord";
@@ -41,6 +42,7 @@ const name = modelName();
 const saved = await savedAnswers();
 const nextTurn = pace(requestsPerMinute);
 let requestsLeft = Number(values.requests);
+const used: SavedAnswer[] = [];
 
 class LimitReached extends Error {}
 
@@ -55,7 +57,10 @@ async function beforeRequest() {
 async function ask(id: string, messages: Message[]): Promise<PrintedReceipt> {
   const key = keyOf(name, messages);
   const known = saved.get(key);
-  if (known) return known.answer;
+  if (known) {
+    used.push(known);
+    return known.answer;
+  }
   if (!model || requestsLeft <= 0) throw new LimitReached("This answer isn't saved.");
 
   const { jpeg } = await preparePhoto(await readFile(photoFile(id)));
@@ -69,7 +74,7 @@ async function ask(id: string, messages: Message[]): Promise<PrintedReceipt> {
   const look = messages.length > 2 ? 2 : 1;
   const askedAt = new Date(started).toISOString();
   const entry = { key, model: name, receipt: id, look, askedAt, seconds, answer };
-  saved.set(key, entry);
+  used.push(entry);
   await saveAnswer(entry);
   console.log(`${id}, look ${look}: ${seconds} s`);
   return answer;
@@ -80,9 +85,10 @@ for (const { id } of receipts) {
   try {
     looks[id] = await readReceipt(id, CORD_CURRENCY, (messages) => ask(id, messages));
   } catch (error) {
-    if (error instanceof ModelError) console.log(`${id}: ${error.message}`);
-    else if (!(error instanceof LimitReached)) throw error;
-    if (error instanceof ModelError && error.failure === "daily limit") break;
+    if (error instanceof LimitReached) continue;
+    if (!(error instanceof ModelError)) throw error;
+    console.log(`${id}: ${error.message}`);
+    if (!error.isPassing) break;
   }
 }
 
@@ -102,11 +108,12 @@ const final = scoreWith((readings) => chooseReading(readings, CORD_CURRENCY).rea
 const again = final.filter(({ id }) => looks[id]?.[1]);
 const solved = again.filter(({ verdict }) => verdict.ready);
 const part = every === 1 ? split : `${split}-every-${every}`;
+const days = used.map(({ askedAt }) => askedAt.slice(0, 10)).sort();
 
 await saveReport(`model-${part}`, [
   `# ${name}, ${split} part${every === 1 ? "" : `, every ${every}th receipt`}`,
   "",
-  `Made by \`npm run eval:model -- ${split}${every === 1 ? "" : ` --every ${every}`}\` from the answers in \`eval/saved/answers.jsonl\` (instructions ${instructionsId()}). All runs so far sent ${(await requestCounts())[name] ?? 0} requests to this model, tuning and further tries included.`,
+  `Made by \`npm run eval:model -- ${split}${every === 1 ? "" : ` --every ${every}`}\` from the answers in \`eval/saved/answers.jsonl\` (${[...new Set([days[0], days.at(-1)])].join(" to ")}, instructions ${instructionsId()}). All runs so far sent ${(await requestCounts())[name] ?? 0} requests to this model, tuning and further tries included.`,
   "",
   "## First look only",
   "",

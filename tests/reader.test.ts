@@ -94,6 +94,12 @@ describe("askModel", () => {
     expect(asked).toHaveLength(1);
   });
 
+  it("passes the service's reason on, but never the key", async () => {
+    const body = JSON.stringify([{ error: { message: "No such model for test-key." } }]);
+    const { ask } = await start([{ status: 404, body }]);
+    await expect(ask(HELLO)).rejects.toThrow("rejects the request (404). No such model for (key).");
+  });
+
   it("waits as long as the service says", async () => {
     const { ask } = await start([{ status: 429, body: '{"retryDelay": "0.2s"}' }, good]);
     const started = performance.now();

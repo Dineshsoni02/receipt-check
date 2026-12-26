@@ -47,7 +47,7 @@ export class Queue {
       this.store.setRead(id, { readings, printed: reading, isReady: verdict.ready });
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      if (error instanceof ModelError && !["busy", "answer"].includes(error.failure)) {
+      if (error instanceof ModelError && !error.isPassing) {
         // All others would fail in the same way.
         this.store.putBack(id);
         this.stoppedBecause = message;
