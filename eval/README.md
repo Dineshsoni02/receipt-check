@@ -35,3 +35,15 @@ Some receipts don't add up on paper either. They keep their labels, and a person
 `errors.ts` puts typical reading errors into the true receipts. This shows which kinds the check can notice at all, without any reader. The errors are synthetic, so the shares say nothing about how often a reader makes them.
 
 One kind, the subtotal taken for the total, was added after a reader had done it on the test part. The rule for "ready" wasn't changed because of it.
+
+## The final run of the model
+
+The instructions were tuned on 34 validation receipts. Then the model read the test part once, on 26 December 2026. The README has the score of this run, as it was in commit `b1ab965`.
+
+Its failures led to three changes:
+
+- A payment that equals the total is no longer accepted if there was change. A few tills print the amount due like this, but `test-095` showed that it looks the same when a model takes the cash for the total.
+- Amounts such as `*46000`, `[58,000]` and `8, 181` are read.
+- A payment without a number, such as `GO-PAY`, counts as not printed.
+
+`results/model-test.md` scores the same answers with these changes. It needed one more answer, the second look at `test-095`. The test part can't judge changes that it led to, so this isn't an independent score.
