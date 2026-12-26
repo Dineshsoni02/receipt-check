@@ -184,8 +184,32 @@ describe("the payment", () => {
     ]);
   });
 
-  it("can be the amount due, with the change for a note that isn't printed", () => {
-    expect(problemsOf({ ...LUNCH, paid: "69.300", change: "30.700" })).toEqual([]);
+  it("contradicts a total that equals the payment although there was change", () => {
+    // A model took the cash for the total and the change for a rounding, so all other sums fit.
+    const cashAsTotal = receipt(
+      [
+        ["1", "Baso tahu", "43,181", "43,181"],
+        ["1", "Es jeruk", "13,000", "13,000"],
+      ],
+      {
+        subtotal: "56,181",
+        tax: "5,618",
+        rounding: "201",
+        total: "62,000",
+        paid: "62,000",
+        change: "201",
+      },
+    );
+    expect(problemsOf(cashAsTotal)).toEqual([
+      "Payment − change comes to 61,799, but the total is 62,000.",
+    ]);
+  });
+
+  it("can be printed without an amount", () => {
+    expect(problemsOf({ ...LUNCH, paid: "GO-PAY" })).toEqual([]);
+    expect(problemsOf({ ...LUNCH, paid: "GO-PAY 5O.000" })).toEqual([
+      "The payment isn't a number.",
+    ]);
   });
 
   it("doesn't contradict anything without a line for the change", () => {

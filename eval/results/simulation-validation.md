@@ -32,4 +32,4 @@ The first row shows how many true receipts each rule lets through. The others sh
 | Amounts of two items swapped | 1020 | 100.0% | 75.7% | 73.7% | 50.2% | 23.5% |
 | Two wrong amounts that cancel out | 934 | 100.0% | 74.4% | 72.5% | 48.6% | 21.3% |
 | Item missing, and the sums calculated to fit | 1040 | 100.0% | 96.2% | 30.8% | 0.0% | 5.8% |
-| Wrong digit in an item amount, and the sums calculated to fit | 1960 | 100.0% | 69.7% | 31.5% | 0.7% | 7.4% |
+| Wrong digit in an item amount, and the sums calculated to fit | 1960 | 100.0% | 69.7% | 31.3% | 0.5% | 7.4% |

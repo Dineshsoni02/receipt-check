@@ -94,7 +94,8 @@ export function interpret(printed: PrintedReceipt, currency: Currency): Interpre
     tax: amount("tax", printed.tax),
     rounding: amount("rounding", printed.rounding),
     total: amount("total", printed.total),
-    paid: withoutSign(amount("paid", printed.paid)),
+    // Some receipts only say how it was paid, such as "GO-PAY".
+    paid: withoutSign(amount("paid", /\d/.test(printed.paid) ? printed.paid : "")),
     change: withoutSign(amount("change", printed.change)),
     itemCount: read("itemCount", printed.itemCount, parseQuantity),
   };

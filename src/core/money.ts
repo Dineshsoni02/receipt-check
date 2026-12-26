@@ -49,7 +49,9 @@ export function parseAmount(text: string, currency: Currency): Amount | null {
     .normalize("NFKC")
     .replace(/[−–—]/g, "-")
     .replace(/’/g, "'")
-    .trim()
+    // Around an amount: "*46000" or "[58,000]". Inside it: "8, 181".
+    .replace(/^[\s*[]+|[\s*\]]+$/g, "")
+    .replace(/([.,]) (?=\d{3})/g, "$1")
     // "5.000,-" means five thousand and no cents. It isn't negative.
     .replace(/[.,]-+$/, "");
   const parts = clean.match(patternFor(currency))?.groups;

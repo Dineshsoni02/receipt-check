@@ -249,12 +249,12 @@ function totalSums(receipt: Receipt, layout: Layout, step: Amount): TotalSums {
   }
 
   const roundedPayment = layout.rounding.place === "after total" ? rounding : [];
-  // Some tills print the amount due as "paid". Without a line for the change, another payment
-  // doesn't contradict anything: it can be a note that was too large or one of two payments.
-  const paidExactly = Math.abs((paid ?? 0) - (total ?? 0)) <= step;
-  if (paid && total && (paidExactly || change !== null)) {
-    const payment = paidExactly ? term("paid") : paymentOf(receipt);
-    add("paid", payment, [...term("total"), ...roundedPayment]);
+  // Without a line for the change, another payment doesn't contradict anything: it can be a note
+  // that was too large or one of two payments. A few tills print the amount due as "paid" beside
+  // the change for a note. That looks like a payment taken for the total, so a person has to look.
+  const isExact = Math.abs((paid ?? 0) - (total ?? 0)) <= step;
+  if (paid && total && (isExact || change !== null)) {
+    add("paid", paymentOf(receipt), [...term("total"), ...roundedPayment]);
   } else {
     unproven.push(...roundedPayment.map(() => "rounding" as const));
   }
