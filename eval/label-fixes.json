@@ -1,0 +1,23 @@
+{
+  "validation-086": {
+    "why": "The unit price is labelled as an extra item.",
+    "fix": {
+      "lines": [
+        { "name": "LEMONADE22OZ", "quantity": "1", "unitPrice": "26,000", "amount": "26,000" }
+      ]
+    }
+  },
+  "validation-094": {
+    "why": "The 10% tax is printed as \"OTHERS\" and has no label of its own.",
+    "fix": { "tax": "7.280" }
+  },
+  "validation-096": {
+    "why": "The amount of the item is labelled as its unit price.",
+    "fix": {
+      "lines": [
+        { "name": "Choco Cheese", "quantity": "1", "unitPrice": "", "amount": "13,636" },
+        { "name": "Exclusive Member Car", "quantity": "", "unitPrice": "", "amount": "-2,045" }
+      ]
+    }
+  }
+}
