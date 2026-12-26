@@ -25,11 +25,8 @@
 }
 
 .entry {
-  display: grid;
-  grid-template:
-    "photo name total" auto
-    "photo remark remark" 1fr / 48px 1fr auto;
-  gap: 2px 16px;
+  display: flex;
+  gap: 16px;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
@@ -40,7 +37,7 @@
 }
 
 .thumbnail {
-  grid-area: photo;
+  flex: none;
   width: 48px;
   height: 60px;
   border-radius: 2px;
@@ -48,8 +45,15 @@
   object-fit: cover;
 }
 
+.text {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 2px 16px;
+}
+
 .name {
-  grid-area: name;
   overflow: hidden;
   font-weight: 500;
   text-overflow: ellipsis;
@@ -60,12 +64,8 @@
   text-decoration: underline;
 }
 
-.total {
-  grid-area: total;
-}
-
 .remark {
-  grid-area: remark;
+  grid-column: 1 / -1;
   color: var(--soft);
   font-size: 14px;
 }

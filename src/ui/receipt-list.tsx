@@ -43,10 +43,12 @@ export function ReceiptList({
                   className={styles.thumbnail}
                   loading="lazy"
                 />
-                <span className={styles.name}>{name}</span>
-                <span className={`${styles.total} number`}>{total}</span>
-                <span className={styles.remark} data-urgent={isUrgent}>
-                  {remark}
+                <span className={styles.text}>
+                  <span className={styles.name}>{name}</span>
+                  <span className="number">{total}</span>
+                  <span className={styles.remark} data-urgent={isUrgent}>
+                    {remark}
+                  </span>
                 </span>
               </Link>
             </li>

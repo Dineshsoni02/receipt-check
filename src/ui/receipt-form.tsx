@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, useEffect, useState } from "react";
 import { fieldsOf, isQuantityConfirmed, type Verdict } from "@/core/check";
 import { marksOf } from "@/core/marks";
 import type { Currency } from "@/core/money";
@@ -27,11 +27,11 @@ const LABELS: Record<SummaryField | "itemCount", string> = {
 };
 const BELOW = [...SUMMARY_FIELDS, "itemCount"] as const;
 
-const COLUMNS: { key: keyof PrintedLine; label: string }[] = [
-  { key: "name", label: "Item" },
-  { key: "quantity", label: "Quantity" },
-  { key: "unitPrice", label: "Price" },
-  { key: "amount", label: "Amount" },
+const COLUMNS: { key: keyof PrintedLine; label: string; short: string }[] = [
+  { key: "name", label: "Item", short: "Item" },
+  { key: "quantity", label: "Quantity", short: "Qty" },
+  { key: "unitPrice", label: "Price", short: "Price" },
+  { key: "amount", label: "Amount", short: "Amount" },
 ];
 
 interface Props {
@@ -44,8 +44,15 @@ interface Props {
 /** The receipt as a form that is laid out like a receipt, with the failing sums marked in place. */
 export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
   const marks = marksOf(verdict, currency);
-  const [startField] = useState(() => [...marks.notes.keys()][0]);
-  const suspectRows = rowsOfFailingSums(verdict, printed.lines.length);
+  const [firstNote] = useState(() => [...marks.notes.keys()][0]);
+  // On a phone, the keyboard would cover half of the page before anybody has seen it.
+  useEffect(() => {
+    const hasRoom = window.matchMedia("(min-width: 900px)").matches;
+    if (firstNote && hasRoom) document.getElementById(firstNote)?.focus();
+  }, [firstNote]);
+
+  const lineCount = printed.lines.length;
+  const suspectRows = rowsOfFailingSums(verdict, lineCount);
   const unconfirmed = verdict.receipt.lines.filter(
     ({ amount }, i) => (amount ?? 0) > 0 && !isQuantityConfirmed(verdict, i),
   ).length;
@@ -55,16 +62,22 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
     onChange({ ...printed, lines });
   }
 
-  const input = (field: Field, label: string, value: string, onText: (text: string) => void) => (
+  const input = (
+    field: Field,
+    label: string,
+    value: string,
+    onText: (text: string) => void,
+    placeholder?: string,
+  ) => (
     <input
       id={field}
       aria-label={label}
+      placeholder={placeholder}
       aria-invalid={marks.suspects.has(field) || marks.notes.has(field)}
       aria-describedby={marks.notes.has(field) ? `${field}.note` : undefined}
       className={`${styles.input} number`}
       inputMode="decimal"
       autoComplete="off"
-      autoFocus={field === startField}
       value={value}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => onText(event.target.value)}
@@ -90,9 +103,9 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
   return (
     <div onKeyDown={moveWithKeys}>
       <div className={`${styles.line} ${styles.heads}`} aria-hidden="true">
-        {COLUMNS.map(({ key, label }) => (
+        {COLUMNS.map(({ key, short }) => (
           <span key={key} data-column={key}>
-            {label}
+            {short}
           </span>
         ))}
       </div>
@@ -101,19 +114,24 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
           // The rows have no identity of their own, and all state is in the values.
           <li key={i} className={styles.row} data-suspect={suspectRows.has(i)}>
             <div className={styles.line}>
-              {COLUMNS.map(({ key, label }) => (
+              {COLUMNS.map(({ key, label, short }) => (
                 <div key={key} data-column={key} className={styles.cell}>
                   {key === "name" ? (
                     <input
                       aria-label={`Item in line ${i + 1}`}
+                      placeholder={short}
                       className={styles.input}
                       autoComplete="off"
                       value={line.name}
                       onChange={(event) => changeLine(i, { name: event.target.value })}
                     />
                   ) : (
-                    input(`lines.${i}.${key}`, `${label} in line ${i + 1}`, line[key], (text) =>
-                      changeLine(i, { [key]: text }),
+                    input(
+                      `lines.${i}.${key}`,
+                      `${label} in line ${i + 1}`,
+                      line[key],
+                      (text) => changeLine(i, { [key]: text }),
+                      short,
                     )
                   )}
                 </div>
@@ -136,20 +154,30 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
           </li>
         ))}
       </ol>
-      {printed.lines.length === 0 && note("lines.0.amount")}
-      <button
-        className={`quiet ${styles.add}`}
-        onClick={() => onChange({ ...printed, lines: [...printed.lines, EMPTY_LINE] })}
+      {lineCount === 0 && note("lines.0.amount")}
+      <div
+        className={`${styles.row} ${styles.between}`}
+        data-suspect={suspectRows.has(lineCount - 1) && suspectRows.has(lineCount)}
       >
-        Add a line
-      </button>
+        <button
+          className="quiet"
+          onClick={() => onChange({ ...printed, lines: [...printed.lines, EMPTY_LINE] })}
+        >
+          Add a line
+        </button>
+        {unconfirmed > 0 && (
+          <span>
+            No sum confirms {unconfirmed === 1 ? "one quantity" : `${unconfirmed} quantities`}
+          </span>
+        )}
+      </div>
 
       <div className={styles.summary}>
         {BELOW.map((field, i) => (
           <div
             key={field}
             className={styles.row}
-            data-suspect={suspectRows.has(printed.lines.length + i)}
+            data-suspect={suspectRows.has(lineCount + i)}
             data-total={field === "total"}
             data-empty={printed[field] === ""}
           >
@@ -165,12 +193,6 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
         ))}
       </div>
 
-      {unconfirmed > 0 && (
-        <p className={styles.unconfirmed}>
-          No sum can confirm {unconfirmed === 1 ? "one quantity" : `${unconfirmed} quantities`}. If
-          you need them, compare them with the photo.
-        </p>
-      )}
       <p className={styles.keys}>
         <kbd>Enter</kbd> next field · <kbd>Shift Enter</kbd> back · <kbd>↑</kbd> <kbd>↓</kbd> same
         column

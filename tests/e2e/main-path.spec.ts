@@ -89,7 +89,7 @@ test("lets the model look again, and doesn't trust a receipt that still doesn't 
   );
   await page.goto("/");
   await page
-    .getByLabel(/Drop photos/)
+    .getByLabel(/Choose photos/)
     .setInputFiles([photo("validation-000.jpg"), photo("validation-014.jpg")]);
   await expect(page.getByRole("status")).toContainText("to go");
   await expect(listed(page, "Ready")).toContainText("Adds up after a second look");
@@ -112,7 +112,7 @@ test("keeps the photos when the model's daily limit is used up", async ({ page, 
     { content: JSON.stringify(RIGHT) },
   );
   await page.goto("/");
-  await page.getByLabel(/Drop photos/).setInputFiles(photo("validation-000.jpg"));
+  await page.getByLabel(/Choose photos/).setInputFiles(photo("validation-000.jpg"));
   await expect(
     page.getByText("The model's daily limit is used up. 1 photo is waiting."),
   ).toBeVisible();
@@ -126,7 +126,7 @@ test("refuses files that aren't photos, and photos that are already there", asyn
 }) => {
   service.replies.push({ content: JSON.stringify(RIGHT) });
   await page.goto("/");
-  const input = page.getByLabel(/Drop photos/);
+  const input = page.getByLabel(/Choose photos/);
   await input.setInputFiles({
     name: "notes.jpg",
     mimeType: "image/jpeg",

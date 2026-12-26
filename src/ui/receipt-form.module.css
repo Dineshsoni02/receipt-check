@@ -40,6 +40,13 @@
   border-bottom: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
+  /* The buttons below stay in place, so a focused field must not end up behind them. */
+  scroll-margin-block: 24px 120px;
+}
+
+/* On large screens the column heads say it. */
+.line .input::placeholder {
+  color: transparent;
 }
 
 .input:global(.number) {
@@ -93,8 +100,13 @@
   text-align: right;
 }
 
-.add {
-  margin: 12px 0 24px;
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 12px 12px 24px 0;
+  color: var(--soft);
   font-size: 14px;
 }
 
@@ -118,7 +130,6 @@
   font-size: 18px;
 }
 
-.unconfirmed,
 .keys {
   margin-top: 16px;
   color: var(--soft);
@@ -128,6 +139,11 @@
 @media (max-width: 899px) {
   .keys {
     display: none;
+  }
+
+  /* The photo stays in place as well. */
+  .input {
+    scroll-margin-block-start: calc(38vh + 24px);
   }
 }
 
@@ -144,6 +160,12 @@
 
   .line [data-column="name"] {
     grid-column: 1 / -1;
+  }
+
+  .line .input::placeholder {
+    color: var(--soft);
+    font-family: var(--sans);
+    font-weight: 400;
   }
 
   .line [data-column="name"] .input {

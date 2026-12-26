@@ -56,7 +56,7 @@ export function DropArea({ note }: { note: string }) {
           disabled={progress !== ""}
         />
         <span className={styles.call}>
-          {progress || "Drop photos of receipts here, or choose them"}
+          {progress || "Choose photos of receipts, or drop them here"}
         </span>
         <span className={styles.note}>{note}</span>
       </label>
