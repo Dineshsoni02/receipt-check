@@ -1,11 +1,36 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, type Request } from "@playwright/test";
 import { receipt } from "../helpers";
 import { test } from "./fixtures";
 
 const photo = (name: string) => `samples/${name}`;
 const listed = (page: Page, list: string) =>
   page.getByRole("region", { name: list }).getByRole("listitem");
+
+/** Photos can only be chosen while the page handles it, so this also waits until it is ready. */
+async function choosePhotos(page: Page, files: Parameters<Locator["setInputFiles"]>[0]) {
+  const input = page.getByLabel(/Choose photos/);
+  await expect(input).toBeEnabled();
+  await input.setInputFiles(files);
+}
+
+async function openSample(page: Page, name: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the samples" }).click();
+  await listed(page, "To review").filter({ hasText: name }).getByRole("link").click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+}
+
+/** Holds back requests until the returned function is called. */
+async function hold(page: Page, isMeant: (request: Request) => boolean) {
+  let release = () => {};
+  const isReleased = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**", async (route) => {
+    if (isMeant(route.request())) await isReleased;
+    await route.continue();
+  });
+  return release;
+}
 
 test("corrects samples with the keyboard and exports them", async ({ page, service }) => {
   await page.goto("/");
@@ -51,9 +76,7 @@ test("corrects samples with the keyboard and exports them", async ({ page, servi
 });
 
 test("adds a missing line, and keeps what was typed without a confirmation", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Try the samples" }).click();
-  await listed(page, "To review").filter({ hasText: "validation-007" }).getByRole("link").click();
+  await openSample(page, "validation-007");
   await page.getByRole("button", { name: "Add a line" }).click();
   await page.getByLabel("Item in line 1").fill("Choco Devil");
   await page.getByLabel("Quantity in line 1").fill("4");
@@ -65,6 +88,55 @@ test("adds a missing line, and keeps what was typed without a confirmation", asy
   await expect(entry).toContainText("Everything adds up, but nobody has confirmed the changes.");
   await entry.getByRole("link").click();
   await expect(page.getByLabel("Item in line 1")).toHaveValue("Choco Devil");
+});
+
+test("doesn't put what is typed too early into the receipt before", async ({ page }) => {
+  await openSample(page, "validation-023");
+  await page.getByLabel("Tax").fill("1.818");
+  await page.getByLabel("Total", { exact: true }).fill("20.000");
+  const release = await hold(page, (request) => request.method() === "POST");
+  await page.keyboard.press("Control+Enter");
+  await page.keyboard.type("999");
+  release();
+
+  await expect(page.getByRole("heading", { name: "validation-077.jpg" })).toBeVisible();
+  await page.getByRole("link", { name: "All receipts" }).click();
+  const confirmed = listed(page, "Ready").filter({ hasText: "validation-023" });
+  await expect(confirmed).toContainText("20,000");
+  await expect(confirmed).toContainText("Confirmed by you");
+});
+
+test("confirms only one receipt if the keys are held down", async ({ page }) => {
+  await openSample(page, "validation-023");
+  await page.keyboard.down("Control");
+  await page.keyboard.down("Enter");
+  await expect(page.getByRole("heading", { name: "validation-077.jpg" })).toBeVisible();
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await page.keyboard.up("Control");
+
+  await page.getByRole("link", { name: "All receipts" }).click();
+  await expect(listed(page, "Ready")).toHaveCount(5);
+  await expect(listed(page, "To review")).toHaveCount(3);
+});
+
+test("takes no input before it can keep it", async ({ page }) => {
+  await openSample(page, "validation-023");
+  const release = await hold(page, (request) => request.resourceType() === "script");
+  const review = page.url();
+
+  await page.goto("/", { waitUntil: "commit" });
+  await expect(page.getByLabel(/Choose photos/)).toBeDisabled();
+  await page.goto(review, { waitUntil: "commit" });
+  await expect(page.getByLabel("Tax")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Confirm anyway" })).toBeDisabled();
+
+  release();
+  await expect(page.getByLabel("Total", { exact: true })).toBeFocused();
+  await page.getByLabel("Tax").fill("1.818");
+  await expect(
+    page.getByText("Items + tax comes to 20,000, but the total is 1,818."),
+  ).toBeVisible();
 });
 
 const RIGHT = receipt(
@@ -88,9 +160,7 @@ test("lets the model look again, and doesn't trust a receipt that still doesn't 
     { content: wrong },
   );
   await page.goto("/");
-  await page
-    .getByLabel(/Choose photos/)
-    .setInputFiles([photo("validation-000.jpg"), photo("validation-014.jpg")]);
+  await choosePhotos(page, [photo("validation-000.jpg"), photo("validation-014.jpg")]);
   await expect(page.getByRole("status")).toContainText("to go");
   await expect(listed(page, "Ready")).toContainText("Adds up after a second look");
   await expect(listed(page, "To review")).toContainText(
@@ -112,7 +182,7 @@ test("keeps the photos when the model's daily limit is used up", async ({ page, 
     { content: JSON.stringify(RIGHT) },
   );
   await page.goto("/");
-  await page.getByLabel(/Choose photos/).setInputFiles(photo("validation-000.jpg"));
+  await choosePhotos(page, photo("validation-000.jpg"));
   await expect(
     page.getByText("The model's daily limit is used up. 1 photo is waiting."),
   ).toBeVisible();
@@ -126,16 +196,15 @@ test("refuses files that aren't photos, and photos that are already there", asyn
 }) => {
   service.replies.push({ content: JSON.stringify(RIGHT) });
   await page.goto("/");
-  const input = page.getByLabel(/Choose photos/);
-  await input.setInputFiles({
+  await choosePhotos(page, {
     name: "notes.jpg",
     mimeType: "image/jpeg",
     buffer: Buffer.from("no"),
   });
   await expect(page.getByText("notes.jpg can't be opened.")).toBeVisible();
-  await input.setInputFiles(photo("validation-000.jpg"));
+  await choosePhotos(page, photo("validation-000.jpg"));
   await expect(listed(page, "Ready")).toHaveCount(1);
-  await input.setInputFiles(photo("validation-000.jpg"));
+  await choosePhotos(page, photo("validation-000.jpg"));
   await expect(page.getByText("validation-000.jpg was already added.")).toBeVisible();
   await expect(listed(page, "Ready")).toHaveCount(1);
 });

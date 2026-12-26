@@ -38,18 +38,19 @@ interface Props {
   printed: PrintedReceipt;
   verdict: Verdict;
   currency: Currency;
+  isLocked: boolean;
   onChange: (printed: PrintedReceipt) => void;
 }
 
 /** The receipt as a form that is laid out like a receipt, with the failing sums marked in place. */
-export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
+export function ReceiptForm({ printed, verdict, currency, isLocked, onChange }: Props) {
   const marks = marksOf(verdict, currency);
   const [firstNote] = useState(() => [...marks.notes.keys()][0]);
   // On a phone, the keyboard would cover half of the page before anybody has seen it.
   useEffect(() => {
     const hasRoom = window.matchMedia("(min-width: 900px)").matches;
-    if (firstNote && hasRoom) document.getElementById(firstNote)?.focus();
-  }, [firstNote]);
+    if (firstNote && hasRoom && !isLocked) document.getElementById(firstNote)?.focus();
+  }, [firstNote, isLocked]);
 
   const lineCount = printed.lines.length;
   const suspectRows = rowsOfFailingSums(verdict, lineCount);
@@ -101,7 +102,12 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
     );
 
   return (
-    <div onKeyDown={moveWithKeys}>
+    <fieldset
+      aria-label="Receipt"
+      className={styles.form}
+      disabled={isLocked}
+      onKeyDown={moveWithKeys}
+    >
       <div className={`${styles.line} ${styles.heads}`} aria-hidden="true">
         {COLUMNS.map(({ key, short }) => (
           <span key={key} data-column={key}>
@@ -197,7 +203,7 @@ export function ReceiptForm({ printed, verdict, currency, onChange }: Props) {
         <kbd>Enter</kbd> next field · <kbd>Shift Enter</kbd> back · <kbd>↑</kbd> <kbd>↓</kbd> same
         column
       </p>
-    </div>
+    </fieldset>
   );
 }
 
@@ -218,7 +224,7 @@ function rowsOfFailingSums({ sums, receipt }: Verdict, lineCount: number): Set<n
 }
 
 /** Enter goes through all fields, and the arrows stay in a column like in a spreadsheet. */
-function moveWithKeys(event: KeyboardEvent<HTMLDivElement>) {
+function moveWithKeys(event: KeyboardEvent<HTMLFieldSetElement>) {
   const { target, key, shiftKey, ctrlKey, metaKey, altKey } = event;
   if (!(target instanceof HTMLInputElement) || ctrlKey || metaKey || altKey) return;
   const all = [...event.currentTarget.querySelectorAll("input")];

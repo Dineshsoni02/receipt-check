@@ -3,10 +3,12 @@
 import { type ChangeEvent, type DragEvent, useState } from "react";
 import { addPhoto } from "@/app/actions";
 import styles from "./drop-area.module.css";
+import { useInteractive } from "./use-interactive";
 
 const MOST_BYTES = 20 * 1024 * 1024;
 
 export function DropArea({ note }: { note: string }) {
+  const isInteractive = useInteractive();
   const [isOver, setIsOver] = useState(false);
   const [progress, setProgress] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
@@ -53,7 +55,7 @@ export function DropArea({ note }: { note: string }) {
           accept="image/jpeg,image/png,image/webp"
           className={styles.input}
           onChange={choose}
-          disabled={progress !== ""}
+          disabled={!isInteractive || progress !== ""}
         />
         <span className={styles.call}>
           {progress || "Choose photos of receipts, or drop them here"}

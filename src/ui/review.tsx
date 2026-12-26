@@ -12,6 +12,7 @@ import type { StoredReceipt } from "@/server/store";
 import { PhotoView } from "./photo-view";
 import { ReceiptForm } from "./receipt-form";
 import styles from "./review.module.css";
+import { useInteractive } from "./use-interactive";
 
 const SAVE_AFTER_MS = 600;
 const NOT_SAVED = "It couldn't be saved. Is the server still running?";
@@ -31,7 +32,9 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
   const [printed, setPrinted] = useState(
     receipt.printed ?? { ...EMPTY_RECEIPT, lines: [EMPTY_LINE] },
   );
+  // Stays true until the next receipt is there. What is typed early must not end up in this one.
   const [isBusy, setIsBusy] = useState(false);
+  const isLocked = !useInteractive() || isBusy;
   const [error, setError] = useState("");
   const verdict = checkReceipt(printed, currency);
   const isUnread = receipt.printed === null && printed.lines.every(({ amount }) => !amount);
@@ -84,7 +87,8 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
   const onShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
     event.preventDefault();
-    if (verdict.confirmable) void confirm();
+    // Keys that are held down would confirm the next receipt as well.
+    if (verdict.confirmable && !event.repeat) void confirm();
   });
   const onLeave = useEffectEvent(saveDraft);
   useEffect(() => {
@@ -117,7 +121,7 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
           {isUnread && failure && canReadAgain && (
             <button
               className="button"
-              disabled={isBusy}
+              disabled={isLocked}
               onClick={() => void finish(() => readAgain(id).then(() => null))}
             >
               Read it again
@@ -133,7 +137,13 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
           )}
         </header>
 
-        <ReceiptForm printed={printed} verdict={verdict} currency={currency} onChange={change} />
+        <ReceiptForm
+          printed={printed}
+          verdict={verdict}
+          currency={currency}
+          isLocked={isLocked}
+          onChange={change}
+        />
         {!verdict.ready && verdict.confirmable && (
           <p className={styles.aside}>
             If the receipt really says this, confirm it anyway. The export then shows that it
@@ -149,7 +159,7 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
           )}
           <button
             className="button main"
-            disabled={!verdict.confirmable || isBusy}
+            disabled={!verdict.confirmable || isLocked}
             onClick={() => void confirm()}
           >
             {verdict.ready || !verdict.confirmable ? "Confirm" : "Confirm anyway"}
@@ -160,7 +170,7 @@ export function Review({ receipt, currencyCode, nextId, canReadAgain }: Props) {
               {state === "review" ? "Skip" : "Next to review"}
             </Link>
           )}
-          <button className={`quiet ${styles.delete}`} disabled={isBusy} onClick={remove}>
+          <button className={`quiet ${styles.delete}`} disabled={isLocked} onClick={remove}>
             Delete
           </button>
         </footer>
