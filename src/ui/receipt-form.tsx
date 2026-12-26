@@ -173,7 +173,8 @@ export function ReceiptForm({ printed, verdict, currency, isLocked, onChange }: 
         </button>
         {unconfirmed > 0 && (
           <span>
-            No sum confirms {unconfirmed === 1 ? "one quantity" : `${unconfirmed} quantities`}
+            {unconfirmed === 1 ? "1 quantity isn't" : `${unconfirmed} quantities aren't`} confirmed
+            by a sum
           </span>
         )}
       </div>
