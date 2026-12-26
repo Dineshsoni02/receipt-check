@@ -1,7 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { currencyFor } from "@/core/money";
 import type { PrintedReceipt } from "@/core/receipt";
-import { askModel, type ChatOptions, type Message, ModelError, pace } from "@/reader/chat";
+import {
+  askModel,
+  type ChatOptions,
+  type Message,
+  ModelError,
+  pace,
+  type Tokens,
+} from "@/reader/chat";
 import { chooseReading, readReceipt } from "@/reader/read";
 import { ANSWER_FORMAT, parseAnswer } from "@/reader/schema";
 import { receipt } from "./helpers";
@@ -57,6 +64,13 @@ describe("askModel", () => {
     ]);
   });
 
+  it("tells how many tokens an answer took, thinking included", async () => {
+    const { ask } = await start([good]);
+    const used: Tokens[] = [];
+    await ask(HELLO, { onTokens: (tokens) => used.push(tokens) });
+    expect(used).toEqual([{ input: 1200, output: 350 }]);
+  });
+
   it.each<[string, Reply]>([
     ["a full minute", { status: 429, body: '{"quotaId":"GenerateRequestsPerMinute"}' }],
     ["a busy service", { status: 503, body: "overloaded" }],
@@ -64,6 +78,7 @@ describe("askModel", () => {
     ["an answer without a field", { content: JSON.stringify({ lines: [] }) }],
     ["an empty answer", { content: "" }],
     ["a page instead of an answer", { body: "<html></html>" }],
+    ["an answer without content", { body: "null" }],
     ["a lost connection", { delayMs: 5_000 }],
   ])("tries again after %s", async (_, reply) => {
     const { ask, asked } = await start([reply, good]);

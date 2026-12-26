@@ -25,9 +25,22 @@ interface ImagePart {
 export interface ChatOptions {
   /** Is called before every request, also before another try. It can wait or throw. */
   beforeRequest?: () => Promise<void>;
+  /** Is told how long every answer was, if the service says so. */
+  onTokens?: (tokens: Tokens) => void;
   timeoutMs?: number;
   /** How long to wait before each further try, if the service doesn't say it. */
   waitsMs?: number[];
+}
+
+/** What services charge for. The output includes the model's hidden thinking. */
+export interface Tokens {
+  input: number;
+  output: number;
+}
+
+interface Answer {
+  choices?: { message?: { content?: unknown } }[];
+  usage?: { prompt_tokens?: number; total_tokens?: number };
 }
 
 export type Failure = "key" | "daily limit" | "busy" | "answer" | "request";
@@ -72,7 +85,12 @@ export async function askModel<T>(
   for (let attempt = 0; ; attempt++) {
     await beforeRequest?.();
     try {
-      return parsed(await request(model, body, options.timeoutMs ?? TIMEOUT_MS), parse);
+      const answer = await request(model, body, options.timeoutMs ?? TIMEOUT_MS);
+      const { prompt_tokens: input, total_tokens: all } = answer.usage ?? {};
+      if (input !== undefined && all !== undefined) {
+        options.onTokens?.({ input, output: all - input });
+      }
+      return parsed(contentOf(answer), parse);
     } catch (error) {
       const wait = waitsMs[attempt];
       if (!(error instanceof ModelError) || !error.isPassing || wait === undefined) throw error;
@@ -98,9 +116,9 @@ function parsed<T>(text: string, parse: (text: string) => T): T {
   }
 }
 
-async function request(model: Model, body: string, timeoutMs: number): Promise<string> {
+async function request(model: Model, body: string, timeoutMs: number): Promise<Answer> {
   const { response, text } = await send(model, body, timeoutMs);
-  if (response.ok) return contentOf(text);
+  if (response.ok) return parsed(text, (json) => (JSON.parse(json) ?? {}) as Answer);
 
   const { status } = response;
   if (status === 429 && /per\s*day/i.test(text)) {
@@ -145,14 +163,9 @@ async function send(model: Model, body: string, timeoutMs: number) {
   }
 }
 
-function contentOf(text: string): string {
-  try {
-    const answer = JSON.parse(text) as { choices?: { message?: { content?: unknown } }[] };
-    const content = answer.choices?.[0]?.message?.content;
-    if (typeof content === "string" && content) return content;
-  } catch {
-    // Handled like an empty answer.
-  }
+function contentOf(answer: Answer): string {
+  const content = answer.choices?.[0]?.message?.content;
+  if (typeof content === "string" && content) return content;
   throw new ModelError("answer", "The model gave no answer.");
 }
 

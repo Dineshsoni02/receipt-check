@@ -7,7 +7,7 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { PrintedReceipt } from "@/core/receipt";
-import { askModel, type Message, ModelError, pace } from "@/reader/chat";
+import { askModel, type Message, ModelError, pace, type Tokens } from "@/reader/chat";
 import { chooseReading, type Readings, readReceipt } from "@/reader/read";
 import { ANSWER_FORMAT, parseAnswer } from "@/reader/schema";
 import { photoUrl, preparePhoto } from "@/server/photo";
@@ -42,6 +42,7 @@ const name = modelName();
 const saved = await savedAnswers();
 const nextTurn = pace(requestsPerMinute);
 let requestsLeft = Number(values.requests);
+let sentAt = new Date();
 const used: SavedAnswer[] = [];
 
 class LimitReached extends Error {}
@@ -51,6 +52,7 @@ async function beforeRequest() {
   requestsLeft--;
   await nextTurn();
   await countRequest(name);
+  sentAt = new Date();
 }
 
 /** The photo is only loaded if there is a question about it. The saved key has its name instead. */
@@ -68,12 +70,15 @@ async function ask(id: string, messages: Message[]): Promise<PrintedReceipt> {
   const withPhoto = JSON.parse(
     JSON.stringify(messages).replace(JSON.stringify(id), JSON.stringify(url)),
   ) as Message[];
-  const started = Date.now();
-  const answer = await askModel(model, withPhoto, ANSWER_FORMAT, parseAnswer, { beforeRequest });
-  const seconds = Math.round((Date.now() - started) / 100) / 10;
+  let tokens: Tokens | null = null;
+  const answer = await askModel(model, withPhoto, ANSWER_FORMAT, parseAnswer, {
+    beforeRequest,
+    onTokens: (used) => (tokens = used),
+  });
+  const seconds = Math.round((Date.now() - sentAt.getTime()) / 100) / 10;
   const look = messages.length > 2 ? 2 : 1;
-  const askedAt = new Date(started).toISOString();
-  const entry = { key, model: name, receipt: id, look, askedAt, seconds, answer };
+  const askedAt = sentAt.toISOString();
+  const entry = { key, model: name, receipt: id, look, askedAt, seconds, tokens, answer };
   used.push(entry);
   await saveAnswer(entry);
   console.log(`${id}, look ${look}: ${seconds} s`);
@@ -107,6 +112,10 @@ const first = scoreWith(([reading]) => reading);
 const final = scoreWith((readings) => chooseReading(readings, CORD_CURRENCY).reading);
 const again = final.filter(({ id }) => looks[id]?.[1]);
 const solved = again.filter(({ verdict }) => verdict.ready);
+const perReceipt = (amount: (answer: SavedAnswer) => number) =>
+  used.reduce((sum, answer) => sum + amount(answer), 0) / receipts.length;
+const tokensIn = Math.round(perReceipt(({ tokens }) => tokens?.input ?? 0));
+const tokensOut = Math.round(perReceipt(({ tokens }) => tokens?.output ?? 0));
 const part = every === 1 ? split : `${split}-every-${every}`;
 const days = used.map(({ askedAt }) => askedAt.slice(0, 10)).sort();
 
@@ -124,6 +133,8 @@ await saveReport(`model-${part}`, [
   ...mainScores(final),
   "",
   `The model was asked again about ${again.length} receipts. After that ${solved.length} of them were ready, and of these were right: ${share(solved.filter(isRight).length, solved.length)}.`,
+  "",
+  `On average, a receipt took ${tokensIn} input tokens, ${tokensOut} output tokens and ${perReceipt(({ seconds }) => seconds).toFixed(1)} seconds, with its second look and without further tries.`,
   "",
   ...details(final),
 ]);

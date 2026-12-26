@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { appendFile, readFile, writeFile } from "node:fs/promises";
 import type { PrintedReceipt } from "@/core/receipt";
-import type { Message } from "@/reader/chat";
+import type { Message, Tokens } from "@/reader/chat";
 import { INSTRUCTIONS } from "@/reader/instructions";
 import { ANSWER_FORMAT } from "@/reader/schema";
 
@@ -13,7 +13,9 @@ export interface SavedAnswer {
   receipt: string;
   look: number;
   askedAt: string;
+  /** Between the request and its answer, without waiting for a turn or further tries. */
   seconds: number;
+  tokens: Tokens | null;
   answer: PrintedReceipt;
 }
 

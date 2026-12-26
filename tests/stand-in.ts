@@ -34,6 +34,7 @@ export async function standIn(replies: Reply[]) {
           reply.body ??
             JSON.stringify({
               choices: [{ message: { role: "assistant", content: reply.content } }],
+              usage: { prompt_tokens: 1200, completion_tokens: 300, total_tokens: 1550 },
             }),
         );
       }, reply.delayMs ?? 0);
