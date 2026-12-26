@@ -1,0 +1,129 @@
+:root {
+  color-scheme: light;
+
+  --paper: #ffffff;
+  --shade: #f3f4f6;
+  --line: #d8dbe0;
+  --ink: #16191f;
+  --soft: #596070;
+  /** The only colour. It always means: look here. */
+  --pencil: #c8102e;
+  --pencil-shade: #fdf0f1;
+
+  --sans: "IBM Plex Sans Variable", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1,
+h2,
+p,
+ul,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.number {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--shade);
+}
+
+.button:disabled {
+  border-color: var(--line);
+  color: var(--soft);
+  cursor: default;
+}
+
+.button.main {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button.main:hover:not(:disabled) {
+  background: #363c48;
+}
+
+.button.main:disabled {
+  background: var(--shade);
+  color: var(--soft);
+}
+
+.quiet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.quiet:hover {
+  color: var(--ink);
+}
+
+kbd {
+  font: 500 12px/1 var(--mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button,
+  .quiet {
+    transition:
+      background-color 120ms,
+      color 120ms;
+  }
+}

@@ -44,6 +44,7 @@ const TABLE = `
     name TEXT NOT NULL,
     fingerprint TEXT NOT NULL UNIQUE,
     photo BLOB NOT NULL,
+    thumbnail BLOB NOT NULL,
     width INTEGER NOT NULL,
     height INTEGER NOT NULL,
     state TEXT NOT NULL CHECK (state IN ('waiting', 'reading', 'review', 'ready')),
@@ -72,10 +73,10 @@ export class Store {
     const fingerprint = createHash("sha256").update(original).digest("hex");
     const { changes, lastInsertRowid } = this.db
       .prepare(
-        `INSERT INTO receipts (name, fingerprint, photo, width, height, state)
-         VALUES (?, ?, ?, ?, ?, 'waiting') ON CONFLICT (fingerprint) DO NOTHING`,
+        `INSERT INTO receipts (name, fingerprint, photo, thumbnail, width, height, state)
+         VALUES (?, ?, ?, ?, ?, ?, 'waiting') ON CONFLICT (fingerprint) DO NOTHING`,
       )
-      .run(name, fingerprint, photo.jpeg, photo.width, photo.height);
+      .run(name, fingerprint, photo.jpeg, photo.thumbnail, photo.width, photo.height);
     return changes === 1 ? Number(lastInsertRowid) : null;
   }
 
@@ -100,11 +101,11 @@ export class Store {
     return found ? fromRow(found) : null;
   }
 
-  photo(id: number): Buffer | null {
-    const row = this.db.prepare<[number], { photo: Buffer }>(
-      "SELECT photo FROM receipts WHERE id = ?",
+  photo(id: number, size: "photo" | "thumbnail" = "photo"): Buffer | null {
+    const row = this.db.prepare<[number], { bytes: Buffer }>(
+      `SELECT ${size} AS bytes FROM receipts WHERE id = ?`,
     );
-    return row.get(id)?.photo ?? null;
+    return row.get(id)?.bytes ?? null;
   }
 
   /** The next receipt for the model. It counts as being read from now on. */

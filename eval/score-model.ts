@@ -58,7 +58,8 @@ async function ask(id: string, messages: Message[]): Promise<PrintedReceipt> {
   if (known) return known.answer;
   if (!model || requestsLeft <= 0) throw new LimitReached("This answer isn't saved.");
 
-  const url = photoUrl(await preparePhoto(await readFile(photoFile(id))));
+  const { jpeg } = await preparePhoto(await readFile(photoFile(id)));
+  const url = photoUrl(jpeg);
   const withPhoto = JSON.parse(
     JSON.stringify(messages).replace(JSON.stringify(id), JSON.stringify(url)),
   ) as Message[];

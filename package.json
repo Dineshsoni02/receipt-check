@@ -8,8 +8,8 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "dev": "next dev -H 127.0.0.1 -p 3700",
-    "build": "next build",
+    "dev": "next dev --webpack -H 127.0.0.1 -p 3700",
+    "build": "next build --webpack",
     "start": "next start -H 127.0.0.1 -p 3700",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
@@ -19,7 +19,8 @@
     "eval:download": "tsx eval/download.ts",
     "eval:simulate": "tsx eval/simulate.ts",
     "eval:rules": "tsx eval/score-rules.ts",
-    "eval:model": "tsx eval/score-model.ts"
+    "eval:model": "tsx eval/score-model.ts",
+    "eval:samples": "tsx eval/make-samples.ts"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^6.0.0",

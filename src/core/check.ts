@@ -43,6 +43,8 @@ export interface Verdict {
   problems: Problem[];
   /** Every amount is part of a sum that holds, and no sum fails. */
   ready: boolean;
+  /** A person may confirm a receipt that doesn't add up, but not without a total. */
+  confirmable: boolean;
 }
 
 /**
@@ -80,7 +82,14 @@ export function checkReceipt(printed: PrintedReceipt, currency: Currency): Verdi
     ...sums.filter((sum) => !sum.holds).map((sum) => ({ kind: "sum" as const, sum })),
     ...best.unproven.map((field) => ({ kind: "unproven" as const, field })),
   ];
-  return { receipt, sums, total, problems, ready: problems.length === 0 };
+  return {
+    receipt,
+    sums,
+    total,
+    problems,
+    ready: problems.length === 0,
+    confirmable: total !== null && unreadable.length === 0,
+  };
 }
 
 /** All fields that take part in a sum, with "items" spelled out as the line amounts. */

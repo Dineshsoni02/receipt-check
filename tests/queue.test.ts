@@ -17,9 +17,9 @@ beforeEach(() => {
 afterEach(() => store.close());
 
 /** The content of the test photos says what the model reads. */
-function add(name: string): number {
-  const bytes = Buffer.from(name);
-  return store.add(name, bytes, { jpeg: bytes, width: 1, height: 1 }) ?? 0;
+function add(content: string, name = content): number | null {
+  const bytes = Buffer.from(content);
+  return store.add(name, bytes, { jpeg: bytes, thumbnail: bytes, width: 1, height: 1 });
 }
 
 const readings: Record<string, Readings> = {
@@ -36,7 +36,7 @@ const states = () => store.list().map(({ name, state }) => [name, state]);
 
 describe("Queue", () => {
   it("sorts the receipts into ready and review", async () => {
-    ["right", "wrong", "right at second look", "unreadable"].forEach(add);
+    ["right", "wrong", "right at second look", "unreadable"].forEach((name) => add(name));
     await new Queue(store, IDR, read).start();
     expect(states()).toEqual([
       ["right", "ready"],
@@ -51,7 +51,7 @@ describe("Queue", () => {
   });
 
   it("stops if all others would fail in the same way, and goes on later", async () => {
-    ["right", "wrong"].forEach(add);
+    ["right", "wrong"].forEach((name) => add(name));
     let isLimitReached = true;
     const queue = new Queue(store, IDR, (photo) =>
       isLimitReached
@@ -75,7 +75,7 @@ describe("Queue", () => {
   });
 
   it("reads every photo once, even if it is started twice", async () => {
-    ["right", "wrong"].forEach(add);
+    ["right", "wrong"].forEach((name) => add(name));
     let calls = 0;
     const queue = new Queue(store, IDR, (photo) => {
       calls++;
@@ -93,7 +93,7 @@ describe("Queue", () => {
   });
 
   it("doesn't overwrite what a person typed in the meantime", async () => {
-    const id = add("wrong");
+    const id = add("wrong")!;
     await new Queue(store, IDR, (photo) => {
       store.save(id, RIGHT, true);
       return read(photo);
@@ -105,8 +105,7 @@ describe("Queue", () => {
 describe("Store", () => {
   it("adds the same file only once", () => {
     expect(add("right")).toBe(1);
-    const bytes = Buffer.from("right");
-    expect(store.add("copy", bytes, { jpeg: bytes, width: 1, height: 1 })).toBeNull();
+    expect(add("right", "copy")).toBeNull();
     expect(store.list()).toHaveLength(1);
   });
 
@@ -119,7 +118,7 @@ describe("Store", () => {
   });
 
   it("removes a receipt with its photo", () => {
-    const id = add("right");
+    const id = add("right")!;
     expect(store.photo(id)?.toString()).toBe("right");
     store.remove(id);
     expect([store.get(id), store.photo(id)]).toEqual([null, null]);

@@ -1,0 +1,75 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.count {
+  margin-left: 4px;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.empty {
+  padding: 20px 0;
+  color: var(--soft);
+}
+
+.entry {
+  display: grid;
+  grid-template:
+    "photo name total" auto
+    "photo remark remark" 1fr / 48px 1fr auto;
+  gap: 2px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.entry:hover {
+  background: var(--shade);
+}
+
+.thumbnail {
+  grid-area: photo;
+  width: 48px;
+  height: 60px;
+  border-radius: 2px;
+  background: var(--shade);
+  object-fit: cover;
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry:hover .name {
+  text-decoration: underline;
+}
+
+.total {
+  grid-area: total;
+}
+
+.remark {
+  grid-area: remark;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.remark[data-urgent="true"] {
+  color: var(--pencil);
+}

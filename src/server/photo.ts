@@ -3,8 +3,12 @@ import sharp from "sharp";
 /** Small print stays readable, and a photo of a modern phone shrinks to about a tenth. */
 const LONGEST_SIDE = 2000;
 
+/** Sharp on displays with two or three pixels per point. */
+const THUMBNAIL = { width: 160, height: 200, fit: "inside" } as const;
+
 export interface Photo {
   jpeg: Buffer;
+  thumbnail: Buffer;
   width: number;
   height: number;
 }
@@ -25,9 +29,10 @@ export async function preparePhoto(bytes: Uint8Array): Promise<Photo> {
     .flatten({ background: "white" })
     .jpeg({ quality: 85 })
     .toBuffer({ resolveWithObject: true });
-  return { jpeg: data, width: info.width, height: info.height };
+  const thumbnail = await sharp(data).resize(THUMBNAIL).jpeg({ quality: 80 }).toBuffer();
+  return { jpeg: data, thumbnail, width: info.width, height: info.height };
 }
 
-export function photoUrl({ jpeg }: Pick<Photo, "jpeg">): string {
+export function photoUrl(jpeg: Buffer): string {
   return `data:image/jpeg;base64,${jpeg.toString("base64")}`;
 }
