@@ -1,4 +1,4 @@
-import type { Verdict } from "@/core/check";
+import { isQuantityConfirmed, type Verdict } from "@/core/check";
 
 /** Different answers to the question which receipts need no person. */
 export interface Policy {
@@ -25,17 +25,12 @@ export const POLICIES: Policy[] = [
   PROVEN,
   {
     name: "... and the payment confirms the total",
-    accepts: (verdict) => verdict.ready && holds(verdict, "paid"),
+    accepts: ({ ready, sums }) => ready && sums.some(({ kind, holds }) => kind === "paid" && holds),
   },
   {
     name: "... and a sum confirms every quantity",
     accepts: (verdict) =>
       verdict.ready &&
-      (holds(verdict, "count") ||
-        verdict.receipt.lines.every((line, i) => !line.amount || holds(verdict, "line", i))),
+      verdict.receipt.lines.every(({ amount }, i) => !amount || isQuantityConfirmed(verdict, i)),
   },
 ];
-
-function holds({ sums }: Verdict, kind: string, line?: number): boolean {
-  return sums.some((sum) => sum.kind === kind && sum.line === line && sum.holds);
-}

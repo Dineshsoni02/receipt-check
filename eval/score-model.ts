@@ -8,7 +8,7 @@ import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { PrintedReceipt } from "@/core/receipt";
 import { askModel, type Message, ModelError, pace } from "@/reader/chat";
-import { chooseReading, readReceipt } from "@/reader/read";
+import { chooseReading, type Readings, readReceipt } from "@/reader/read";
 import { ANSWER_FORMAT, parseAnswer } from "@/reader/schema";
 import { photoUrl, preparePhoto } from "@/server/photo";
 import { modelName, readSettings } from "@/server/settings";
@@ -74,7 +74,7 @@ async function ask(id: string, messages: Message[]): Promise<PrintedReceipt> {
   return answer;
 }
 
-const looks: Record<string, PrintedReceipt[]> = {};
+const looks: Record<string, Readings> = {};
 for (const { id } of receipts) {
   try {
     looks[id] = await readReceipt(id, CORD_CURRENCY, (messages) => ask(id, messages));
@@ -91,20 +91,14 @@ if (unread.length > 0) {
   process.exit(1);
 }
 
-const first = scoreAll(
-  receipts,
-  Object.fromEntries(Object.entries(looks).map(([id, [reading]]) => [id, reading!])),
-);
-const final = scoreAll(
-  receipts,
-  Object.fromEntries(
-    Object.entries(looks).map(([id, readings]) => [
-      id,
-      chooseReading(readings, CORD_CURRENCY)!.reading,
-    ]),
-  ),
-);
-const again = final.filter(({ id }) => (looks[id]?.length ?? 0) > 1);
+function scoreWith(choose: (readings: Readings) => PrintedReceipt) {
+  const chosen = Object.entries(looks).map(([id, readings]) => [id, choose(readings)] as const);
+  return scoreAll(receipts, Object.fromEntries(chosen));
+}
+
+const first = scoreWith(([reading]) => reading);
+const final = scoreWith((readings) => chooseReading(readings, CORD_CURRENCY).reading);
+const again = final.filter(({ id }) => looks[id]?.[1]);
 const solved = again.filter(({ verdict }) => verdict.ready);
 const part = every === 1 ? split : `${split}-every-${every}`;
 

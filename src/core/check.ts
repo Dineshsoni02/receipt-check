@@ -90,6 +90,17 @@ export function fieldsOf(sum: Sum, receipt: Receipt): Field[] {
   );
 }
 
+/**
+ * Whether a sum confirms the quantity of a line. Most receipts print neither unit prices nor a
+ * count, so this is reported instead of sending them all to a person.
+ */
+export function isQuantityConfirmed({ sums }: Verdict, line: number): boolean {
+  return sums.some(
+    ({ kind, line: ofLine, holds }) =>
+      holds && (kind === "count" || (kind === "line" && ofLine === line)),
+  );
+}
+
 function missing(receipt: Receipt, total: Amount | null): Problem[] {
   const problems: Problem[] = [];
   if (!receipt.lines.some((line) => line.amount)) problems.push({ kind: "missing", what: "items" });

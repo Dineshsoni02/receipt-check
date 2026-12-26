@@ -153,8 +153,8 @@ describe("readReceipt", () => {
 describe("chooseReading", () => {
   it("takes the second reading only if it has fewer problems", () => {
     const alsoWrong = { ...RIGHT, subtotal: "37.000" };
-    expect(chooseReading([WRONG, RIGHT], IDR)?.reading).toBe(RIGHT);
-    expect(chooseReading([WRONG, alsoWrong], IDR)?.reading).toBe(WRONG);
-    expect(chooseReading([], IDR)).toBeNull();
+    expect(chooseReading([WRONG, RIGHT], IDR).reading).toBe(RIGHT);
+    expect(chooseReading([WRONG, alsoWrong], IDR).reading).toBe(WRONG);
+    expect(chooseReading([WRONG], IDR).verdict.ready).toBe(false);
   });
 });

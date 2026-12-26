@@ -8,15 +8,15 @@ import { INSTRUCTIONS, secondLook } from "./instructions";
 /** Sends the messages to the model and returns the receipt in its answer. */
 export type Ask = (messages: Message[]) => Promise<PrintedReceipt>;
 
-/**
- * Lets the model read a photo, and lets it look again if the numbers contradict each other. The
- * result has one or two readings, in this order.
- */
+/** One look, or two if the numbers of the first one contradicted each other. */
+export type Readings = [PrintedReceipt] | [PrintedReceipt, PrintedReceipt];
+
+/** Lets the model read a photo, and lets it look again if its numbers contradict each other. */
 export async function readReceipt(
   photoUrl: string,
   currency: Currency,
   ask: Ask,
-): Promise<PrintedReceipt[]> {
+): Promise<Readings> {
   const messages: Message[] = [
     { role: "system", content: INSTRUCTIONS },
     { role: "user", content: [{ type: "image_url", image_url: { url: photoUrl } }] },
@@ -42,16 +42,15 @@ function isWorthAnotherLook(problem: Problem): boolean {
 
 /** The second reading only counts if it has fewer problems than the first. */
 export function chooseReading(
-  readings: PrintedReceipt[],
+  [first, second]: Readings,
   currency: Currency,
-): { reading: PrintedReceipt; verdict: Verdict } | null {
-  const checked = readings.map((reading) => ({
-    reading,
-    verdict: checkReceipt(reading, currency),
-  }));
-  return checked.reduce<(typeof checked)[number] | null>(
-    (best, next) =>
-      best === null || next.verdict.problems.length < best.verdict.problems.length ? next : best,
-    null,
-  );
+): { reading: PrintedReceipt; verdict: Verdict } {
+  const verdict = checkReceipt(first, currency);
+  if (second) {
+    const verdictOfSecond = checkReceipt(second, currency);
+    if (verdictOfSecond.problems.length < verdict.problems.length) {
+      return { reading: second, verdict: verdictOfSecond };
+    }
+  }
+  return { reading: first, verdict };
 }
