@@ -24,6 +24,7 @@ The first row shows how many true receipts each rule lets through. The others sh
 | Item read twice | 2000 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% |
 | Tax, service charge or discount left out | 880 | 100.0% | 2.3% | 2.3% | 2.3% | 0.0% |
 | Payment taken for the total | 880 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% |
+| Subtotal taken for the total, and nothing below it read | 900 | 100.0% | 91.1% | 91.1% | 0.0% | 20.0% |
 | Tax and service charge mixed up | 240 | 100.0% | 100.0% | 100.0% | 16.7% | 33.3% |
 | Subtotal left out | 1340 | 100.0% | 98.5% | 94.0% | 65.7% | 46.3% |
 | Wrong quantity, unit price printed | 620 | 100.0% | 0.0% | 0.0% | 0.0% | 0.0% |

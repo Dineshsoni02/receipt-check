@@ -1,5 +1,6 @@
 import { formatAmount } from "@/core/money";
 import {
+  EMPTY_RECEIPT,
   interpret,
   type PrintedLine,
   type PrintedReceipt,
@@ -59,6 +60,15 @@ export const ERROR_KINDS: ErrorKind[] = [
     apply: (truth) => {
       const { paid, total } = numbers(truth);
       return paid && paid !== total ? { ...truth, total: truth.paid } : null;
+    },
+  },
+  {
+    // On test-083 the left edge of the photo is cut off, and the reader without a model did this.
+    name: "Subtotal taken for the total, and nothing below it read",
+    apply: (truth) => {
+      const { subtotal, total } = numbers(truth);
+      if (subtotal === null || subtotal === total) return null;
+      return { ...EMPTY_RECEIPT, lines: truth.lines, total: truth.subtotal };
     },
   },
   {

@@ -29,3 +29,9 @@ Names are compared separately, because no sum can check them. The number of item
 Some labels are wrong. A label is only corrected if its own numbers contradict each other and the photo shows what is really printed. The corrections, with the reason for each, are in `label-fixes.json`. Those for the test part were made before any reader was scored on it. Two gaps in `truth.ts` showed up at the same time and were closed then: a rounding behind zeros, and an amount that is only labelled as the one after the discount.
 
 Some receipts don't add up on paper either. They keep their labels, and a person has to look at them even after a perfect reading.
+
+## Simulated errors
+
+`errors.ts` puts typical reading errors into the true receipts. This shows which kinds the check can notice at all, without any reader. The errors are synthetic, so the shares say nothing about how often a reader makes them.
+
+One kind, the subtotal taken for the total, was added after a reader had done it on the test part. The rule for "ready" wasn't changed because of it.
