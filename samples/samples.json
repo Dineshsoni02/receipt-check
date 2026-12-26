@@ -1,0 +1,262 @@
+{
+  "readBy": "Their readings are saved results of local text recognition and rules, not of a model.",
+  "receipts": [
+    {
+      "photo": "validation-000.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "REAL GANACHE",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "16,500"
+            },
+            {
+              "name": "EGG TART",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "13,000"
+            },
+            {
+              "name": "PIZZA TOAST",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "16,000"
+            }
+          ],
+          "subtotal": "",
+          "discount": "",
+          "service": "",
+          "tax": "",
+          "rounding": "",
+          "total": "45,500",
+          "paid": "50,000",
+          "change": "4,500",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-007.jpg",
+      "readings": [
+        {
+          "lines": [],
+          "subtotal": "",
+          "discount": "-9.545",
+          "service": "",
+          "tax": "5,409",
+          "rounding": "",
+          "total": "59,500",
+          "paid": "100,000",
+          "change": "40,500",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-014.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "Arem Arem",
+              "quantity": "2",
+              "unitPrice": "12.000",
+              "amount": "24.000"
+            },
+            {
+              "name": "Kroket",
+              "quantity": "1",
+              "unitPrice": "12.000",
+              "amount": "12.000"
+            }
+          ],
+          "subtotal": "Rp 36.000",
+          "discount": "",
+          "service": "",
+          "tax": "Rp 3.600",
+          "rounding": "",
+          "total": "Rp 39.600",
+          "paid": "",
+          "change": "",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-021.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "Mango Lemon Tea",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "Rp29,090"
+            },
+            {
+              "name": "Sliders Set",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "Rp113,636"
+            },
+            {
+              "name": "Chicken Vege Rice Bowl",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "Rp86,363"
+            },
+            {
+              "name": "Discount BCA",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "-Rp34,363"
+            }
+          ],
+          "subtotal": "Rp194,726",
+          "discount": "",
+          "service": "Rp9,736",
+          "tax": "Rp20,446",
+          "rounding": "",
+          "total": "RP224,908",
+          "paid": "Rp224,908",
+          "change": "",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-023.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "BUBBLE GUM",
+              "quantity": "",
+              "unitPrice": "",
+              "amount": "18,182"
+            }
+          ],
+          "subtotal": "",
+          "discount": "",
+          "service": "",
+          "tax": "18.182",
+          "rounding": "",
+          "total": "1.818",
+          "paid": "20.000",
+          "change": "",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-025.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "Prs Sop Sui Jiao",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "33,000"
+            },
+            {
+              "name": "Prs Ha Kaou Udng",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "28,000"
+            },
+            {
+              "name": "Prs Sio May Kpting",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "23,500"
+            },
+            {
+              "name": "iPrs Siomay Kmbinasi",
+              "quantity": "",
+              "unitPrice": "",
+              "amount": "23,000"
+            },
+            {
+              "name": "Frs Leng Hong Kien",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "30,000"
+            },
+            {
+              "name": "IPrs MieKakung Trsi",
+              "quantity": "",
+              "unitPrice": "",
+              "amount": "35,500"
+            },
+            {
+              "name": "161sEs Teh Tawar",
+              "quantity": "161",
+              "unitPrice": "",
+              "amount": "7,000"
+            }
+          ],
+          "subtotal": "180,000",
+          "discount": "",
+          "service": "9,000",
+          "tax": "18,900",
+          "rounding": "",
+          "total": "207,900",
+          "paid": "",
+          "change": "",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-077.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "Cheese Tart",
+              "quantity": "",
+              "unitPrice": "",
+              "amount": "Rp58000.00"
+            }
+          ],
+          "subtotal": "Rp58000.00",
+          "discount": "",
+          "service": "",
+          "tax": "Rp5272,73",
+          "rounding": "",
+          "total": "Rp58000.00",
+          "paid": "Rp100000.00",
+          "change": "Rp42000.00",
+          "itemCount": ""
+        }
+      ]
+    },
+    {
+      "photo": "validation-094.jpg",
+      "readings": [
+        {
+          "lines": [
+            {
+              "name": "Emily's Shrimp Scampi",
+              "quantity": "1",
+              "unitPrice": "",
+              "amount": "69.000"
+            }
+          ],
+          "subtotal": "69.000",
+          "discount": "0",
+          "service": "3.795",
+          "tax": "",
+          "rounding": "",
+          "total": "80.100",
+          "paid": "",
+          "change": "",
+          "itemCount": ""
+        }
+      ]
+    }
+  ]
+}
