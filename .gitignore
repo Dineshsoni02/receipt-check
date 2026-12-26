@@ -1,0 +1,16 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
+# Receipts, readings and downloaded data stay on this computer
+/data/
+/eval/cord/
+
+/test-results/
+/playwright-report/
+/coverage/
+
+.env
+.env.*
+!.env.example

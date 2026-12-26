@@ -1,0 +1,10 @@
+.next
+next-env.d.ts
+package-lock.json
+data
+eval/cord
+eval/saved
+eval/results
+samples/samples.json
+test-results
+playwright-report
